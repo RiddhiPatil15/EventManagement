@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Event - Eventify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+/* -------- DARK PROFESSIONAL THEME -------- */
+body {
+    background-color: #0e0e10;
+    color: #f1f1f1;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1c1c1f;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #333;
+}
+.logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+}
+.logo span { color: #4e9eff; }
+.header-btns a {
+    color: #fff;
+    background-color: #4e9eff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: 0.3s;
+    margin-left: 10px;
+}
+.header-btns a:hover { background-color: #2f7bff; }
+
+.container {
+    padding: 2rem;
+    max-width: 600px;
+    margin: auto;
+}
+h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    color: #4e9eff;
+}
+
+/* -------- FORM CARD -------- */
+.form-card {
+    background-color: #1c1c1f;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(78,158,255,0.15);
+}
+.form-card label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #ccc;
+}
+.form-card input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 1.5rem;
+    border-radius: 6px;
+    border: none;
+    background: #2a2a2d;
+    color: #f1f1f1;
+    font-size: 1rem;
+}
+button.update-btn {
+    background-color: #4e9eff;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+}
+button.update-btn:hover { background-color: #2f7bff; }
+a.cancel-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 6px;
+    background-color: #ff4e4e;
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+a.cancel-btn:hover { background-color: #d63c3c; }
+
+footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: #666;
+    border-top: 1px solid #333;
+    margin-top: 2rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="location.href='{{ url_for('home') }}'">Event<span>ify</span></div>
+    <div class="header-btns">
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Edit Event</h1>
+
+    <div class="form-card">
+        <form action="{{ url_for('edit_event', event_id=event.id) }}" method="POST">
+            <label>Event Name:</label>
+            <input type="text" name="name" value="{{ event.name }}" required>
+
+            <label>Date:</label>
+            <input type="date" name="date" value="{{ event.date }}" min="{{ today }}" max="{{ next_year }}" required>
+
+            <label>Time:</label>
+            <input type="time" name="time" value="{{ event.time or '' }}" required>
+
+            <label>Venue:</label>
+            <input type="text" name="venue" value="{{ event.venue }}" required>
+
+            <button type="submit" class="update-btn">Update Event</button>
+            <a href="{{ url_for('admin_dashboard') if session.get('role')=='admin' else url_for('organizer_dashboard') }}" class="cancel-btn">Cancel</a>
+        </form>
+    </div>
+</div>
+
+<footer>
+    &copy; 2025 Eventify. All rights reserved.
+</footer>
+
+</body>
+</html>

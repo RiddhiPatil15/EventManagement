@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizer Dashboard - Eventify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+/* -------- DARK PROFESSIONAL THEME -------- */
+body {
+    background-color: #0e0e10;
+    color: #f1f1f1;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1c1c1f;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #333;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+}
+.logo span { color: #4e9eff; }
+
+header a.btn {
+    color: #fff;
+    background-color: #4e9eff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-top: 0.5rem;
+}
+header a.btn:hover { background-color: #2f7bff; }
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 2rem 1rem;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    color: #4e9eff;
+}
+
+/* -------- ANALYTICS CARDS -------- */
+.analytics-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    justify-content: center;
+}
+.analytics-card {
+    flex: 1 1 200px; /* min-width 200px, grows */
+    max-width: 250px;
+    background: #1c1c1f;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(78,158,255,0.15);
+}
+.analytics-card h3 {
+    color: #4e9eff;
+    margin-bottom: 0.5rem;
+}
+.analytics-card p {
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+/* -------- EVENT TABLE -------- */
+.table-container {
+    overflow-x: auto; /* horizontal scroll on small screens */
+    margin-bottom: 2rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #1a1a1d;
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 600px; /* ensures scroll appears on smaller screens */
+}
+th, td {
+    padding: 1rem;
+    text-align: center;
+}
+th {
+    background-color: #252529;
+    color: #4e9eff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+td {
+    border-top: 1px solid #333;
+}
+a.action-btn {
+    color: #fff;
+    background-color: #4e9eff;
+    padding: 6px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 3px 3px 3px;
+    display: inline-block;
+    transition: 0.3s;
+}
+a.action-btn:hover { background-color: #2f7bff; }
+a.delete-btn { background-color: #ff4e4e; }
+a.delete-btn:hover { background-color: #d63c3c; }
+
+/* Add button responsive */
+.add-event-btn {
+    display: inline-block;
+    margin-top: 10px;
+}
+
+/* -------- FOOTER -------- */
+footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: #666;
+    border-top: 1px solid #333;
+}
+
+/* -------- MEDIA QUERIES -------- */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .analytics-cards {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .analytics-card {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    table {
+        font-size: 0.85rem;
+    }
+
+    a.action-btn {
+        margin: 3px 2px;
+        font-size: 0.8rem;
+        padding: 5px 8px;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Event<span>ify</span></div>
+    <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+</header>
+
+<div class="container">
+    <h1>Organizer Dashboard</h1>
+
+    <!-- Analytics Cards -->
+    <div class="analytics-cards">
+        <div class="analytics-card">
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+        <div class="analytics-card">
+            <h3>Total Events</h3>
+            <p>{{ total_events }}</p>
+        </div>
+        <div class="analytics-card">
+            <h3>Total Registrations</h3>
+            <p>{{ total_attendees }}</p>
+        </div>
+    </div>
+
+    <!-- Events Table -->
+    <h2 style="color:#4e9eff; margin-bottom:10px;">All Events</h2>
+    <div class="table-container">
+        <table>
+            <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Attendees</th>
+                <th>Actions</th>
+            </tr>
+            {% for event in events %}
+            <tr>
+                <td>{{ event.name }}</td>
+                <td>{{ event.date }}</td>
+                <td>{{ event.time or '—' }}</td>
+                <td>{{ event.venue }}</td>
+                <td>{{ event.attendee_count }}</td>
+                <td>
+                    <a href="{{ url_for('edit_event', event_id=event.id) }}" class="action-btn">Edit</a>
+                    <a href="{{ url_for('delete_event', event_id=event.id) }}" class="action-btn delete-btn">Delete</a>
+                    <a href="{{ url_for('export_event_csv', event_id=event.id) }}" class="action-btn">CSV</a>
+                    <a href="{{ url_for('download_event_pdf', event_id=event.id) }}" class="action-btn">PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div style="text-align:center; margin-bottom:30px;">
+        <a href="{{ url_for('add_event') }}" class="action-btn add-event-btn">Add New Event</a>
+    </div>
+
+</div>
+
+<footer>
+    &copy; 2025 Eventify. All rights reserved.
+</footer>
+
+</body>
+</html>

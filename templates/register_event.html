@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Dashboard - Eventify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+body {
+    background-color: #121212;
+    color: #eee;
+    font-family: Arial, sans-serif;
+    margin:0;
+}
+.logo {
+    font-size: 26px;      /* same as landing page */
+    font-weight: bold;     /* bold like landing page */
+    cursor: pointer;       /* pointer cursor */
+    color: #fff;           /* white text for 'Event' */
+}
+
+.logo span {
+    color: #00bfff;        /* royal blue for 'ify' */
+}
+
+header nav a {
+    color: #eee;           /* light text for nav links */
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+header nav a:hover {
+    color: #00bfff;        /* royal blue hover for nav links */
+}
+
+
+
+/* ===== Header ===== */
+header {
+    background-color: #1e1e1e;
+    padding: 15px 30px;
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header h1 {
+    color: cyan;
+    margin:0;
+}
+nav a {
+    color:#eee;
+    margin-left:20px;
+    text-decoration:none;
+    font-weight:bold;
+    padding:6px 12px;
+    border-radius:6px;
+    transition:0.3s;
+}
+nav a:hover {
+    background-color: #2f7bff; /* royal blue-cyan hover */
+    box-shadow: 0 0 10px rgba(78,158,255,0.7);
+    color: #fff;
+}
+
+/* ===== Container & Event Cards ===== */
+.container {
+    max-width:1200px;
+    margin:40px auto;
+    display:grid;
+    grid-template-columns: repeat(auto-fill,minmax(300px,1fr));
+    gap:30px;
+    padding:0 20px;
+}
+
+.event-card {
+    background: #1e1e1e;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 10px rgba(0,0,0,0.5);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+.event-card h3 { margin-top:0; }
+.event-card p { margin:5px 0; }
+
+/* ===== Buttons ===== */
+.event-card button, .event-card a {
+    margin-top:10px;
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    text-decoration:none;
+    text-align:center;
+    display:inline-block;
+    transition:0.3s;
+}
+.event-card button {
+    background:#4CAF50; /* green register button */
+    color:#fff;
+}
+.event-card button:hover {
+    background:#45a049;
+    box-shadow:0 0 10px rgba(76,175,80,0.5);
+}
+.event-card a {
+    background:#4e9eff; /* royal blue for PDF / Unregister */
+    color:#fff;
+}
+.event-card a:hover {
+    background:#2f7bff;
+    box-shadow:0 0 10px rgba(78,158,255,0.6);
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="location.href='{{ url_for('home') }}'">Event<span>ify</span></div>
+    <nav>
+        <a href="{{ url_for('user_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+
+
+<div class="container">
+    {% for event in events %}
+    <div class="event-card">
+        <h3>{{ event.name }}</h3>
+        <p><strong>Date:</strong> {{ event.date }}</p>
+        <p><strong>Venue:</strong> {{ event.venue }}</p>
+
+        {% if event.registered %}
+            <p><em>Already Registered</em></p>
+            <a href="{{ url_for('download_event_pdf', event_id=event.id) }}">Download PDF</a>
+            <a href="{{ url_for('unregister_event', event_id=event.id) }}">Unregister</a>
+        {% else %}
+            <form method="POST" action="{{ url_for('register_event') }}">
+                <input type="hidden" name="event_id" value="{{ event.id }}">
+                <input type="hidden" name="name" value="{{ session.get('email') }}">
+                <input type="hidden" name="email" value="{{ session.get('email') }}">
+                <button type="submit">Register</button>
+            </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+</body>
+</html>

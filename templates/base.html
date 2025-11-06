@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Eventify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='logo.png') }}" alt="Eventify"></a>
+        </div>
+        <nav>
+            {% if session.get('role') %}
+                <a href="{{ url_for(session.get('role') + '_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            {% else %}
+                <button id="loginBtn">Login / Signup</button>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% if error %}
+            <div class="modal" id="messageModal">
+                <div class="modal-content error">
+                    <span class="close">&times;</span>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+        {% elif success %}
+            <div class="modal" id="messageModal">
+                <div class="modal-content success">
+                    <span class="close">&times;</span>
+                    <p>{{ success }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Welcome to Eventify</h1>
+            <p>Manage and register for events seamlessly.</p>
+            {% if not session.get('role') %}
+                <button id="loginBtnHero">Login / Signup</button>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- Login/Signup Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">{{ action|default('login')|capitalize }}</h2>
+            <form method="POST" action="{{ url_for('login_signup') }}">
+                <input type="hidden" name="action" id="actionInput" value="{{ action|default('login') }}">
+                <label>Role:</label>
+                <select name="role" required>
+                    <option value="user">User</option>
+                    <option value="organizer">Organizer</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <label>Username / Email:</label>
+                <input type="text" name="username" required>
+                <label>Password:</label>
+                <input type="password" name="password" required>
+                <button type="submit" id="modalSubmit">{{ action|default('login')|capitalize }}</button>
+                <p>
+                    {% if action == 'login' %}
+                        New here? <a href="#" id="switchToSignup">Signup</a>
+                    {% else %}
+                        Already have an account? <a href="#" id="switchToLogin">Login</a>
+                    {% endif %}
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login / Signup - Eventify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+body {
+    background-color: #121212;
+    color: #eee;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+.container {
+    max-width: 400px;
+    margin: 80px auto;
+    padding: 30px;
+    background: #1e1e1e;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+h2 {
+    text-align: center;
+    color: #4CAF50;
+}
+form {
+    display: flex;
+    flex-direction: column;
+}
+input, select {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    background: #2c2c2c;
+    color: #eee;
+}
+button {
+    padding: 10px;
+    background: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover {
+    background: #45a049;
+}
+.toggle {
+    text-align: center;
+    margin-top: 15px;
+}
+.toggle a {
+    color: #1e90ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+.toggle a:hover {
+    text-decoration: underline;
+}
+.error-message {
+    background: #ff4c4c;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>{% if action == 'signup' %}Sign Up{% else %}Login{% endif %}</h2>
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+        <div class="error-message" style="background:#4CAF50">{{ success }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login_signup') }}">
+        <input type="hidden" name="action" value="{{ action }}">
+        <select name="role" required>
+            <option value="" disabled selected>Select Role</option>
+            <option value="user" {% if request.form.role == 'user' %}selected{% endif %}>User</option>
+            <option value="admin" {% if request.form.role == 'admin' %}selected{% endif %}>Admin/Organizer</option>
+        </select>
+
+        <input type="text" name="username" placeholder="Email / Username" value="{{ request.form.username or '' }}" required>
+        <input type="password" name="password" placeholder="Password" required>
+
+        <button type="submit">{% if action == 'signup' %}Sign Up{% else %}Login{% endif %}</button>
+    </form>
+
+    <div class="toggle">
+        {% if action == 'signup' %}
+            Already have an account? <a href="{{ url_for('login_signup') }}?action=login">Login</a>
+        {% else %}
+            New User? <a href="{{ url_for('login_signup') }}?action=signup">Sign Up</a>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
